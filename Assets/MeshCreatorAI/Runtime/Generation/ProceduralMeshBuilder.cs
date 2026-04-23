@@ -79,7 +79,7 @@ namespace MeshCreatorAI
             {
                 Vector2 a = poly[i];
                 Vector2 b = poly[(i + 1) % poly.Length];
-                var wall = BuildWall(a, b, t, h, null);
+                var wall = BuildWall(a, b, 0f, t, h, null);
                 wall.name = $"ExteriorWall_{i}";
                 wall.transform.SetParent(go.transform, false);
             }
@@ -152,8 +152,7 @@ namespace MeshCreatorAI
                 Vector2 a = poly[i];
                 Vector2 b = poly[(i + 1) % poly.Length];
                 var openings = FilterOpenings(room.openings, i);
-                var wall = BuildWall(a, b, t, h, openings);
-                wall.transform.localPosition = new Vector3(0f, room.floorY, 0f);
+                var wall = BuildWall(a, b, room.floorY, t, h, openings);
                 wall.name = $"Wall_{i}";
                 wall.transform.SetParent(go.transform, false);
             }
@@ -177,12 +176,12 @@ namespace MeshCreatorAI
         // Wall (solid thickness box split around openings)
         // ------------------------------------------------------------------
 
-        private static GameObject BuildWall(Vector2 a, Vector2 b, float thickness, float height,
+        private static GameObject BuildWall(Vector2 a, Vector2 b, float baseY, float thickness, float height,
             List<OpeningSpec> openings)
         {
             var wallGO = new GameObject("Wall");
-            var a3 = new Vector3(a.x, 0f, a.y);
-            var b3 = new Vector3(b.x, 0f, b.y);
+            var a3 = new Vector3(a.x, baseY, a.y);
+            var b3 = new Vector3(b.x, baseY, b.y);
             Vector3 delta = b3 - a3;
             float length = delta.magnitude;
             if (length < 1e-4f) return wallGO;
